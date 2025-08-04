@@ -1,0 +1,450 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Survey and GIS with Ahmed Khalid</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+        }
+        .progress-bar {
+            height: 10px;
+            border-radius: 5px;
+            background-color: #e0e0e0;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 5px;
+            background-color: #4CAF50;
+            width: 0%;
+            transition: width 1s ease-in-out;
+        }
+        .course-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .active-tab {
+            border-bottom: 3px solid #3b82f6;
+            color: #3b82f6;
+            font-weight: bold;
+        }
+        #map {
+            height: 400px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center">
+                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/f1a131d5-9c60-40b3-b1db-1000dfd37d4a.png" alt="شعار Survey and GIS مع Ahmed Khalid - رمز يدمج بين أدوات المساحة الأرضية ونظم المعلومات الجغرافية" class="h-12 w-12 mr-3">
+                <h1 class="text-xl font-bold text-blue-800">Survey and GIS <span class="text-blue-600">with Ahmed Khalid</span></h1>
+            </div>
+            <nav class="hidden md:flex space-x-6">
+                <a href="#courses" class="text-gray-700 hover:text-blue-600">الكورسات</a>
+                <a href="#resources" class="text-gray-700 hover:text-blue-600">المصادر</a>
+                <a href="#interactive-map" class="text-gray-700 hover:text-blue-600">الخرائط التفاعلية</a>
+                <a href="#community" class="text-gray-700 hover:text-blue-600">المجتمع</a>
+            </nav>
+            <div class="flex items-center space-x-4">
+                <button id="loginBtn" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">تسجيل الدخول</button>
+                <button id="registerBtn" class="border border-blue-600 text-blue-600 px-4 py-2 rounded-md hover:bg-blue-50">تسجيل جديد</button>
+                <button class="md:hidden text-gray-700">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-r from-blue-700 to-blue-900 text-white py-20">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-4xl font-bold mb-6">منصة تعليم المساحة ونظم المعلومات الجغرافية</h2>
+            <p class="text-xl mb-8 max-w-2xl mx-auto">اكتشف أفضل المصادر التعليمية المنظمة حسب مستواك وتخصصك في مجال المساحة GIS مع نظام متكامل لمتابعة تقدمك</p>
+            <div class="flex justify-center space-x-4">
+                <button class="bg-white text-blue-700 px-6 py-3 rounded-md font-bold hover:bg-gray-100">استكشف الكورسات</button>
+                <button class="border border-white text-white px-6 py-3 rounded-md font-bold hover:bg-blue-800">كيف تعمل المنصة؟</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-lg w-full max-w-md p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">تسجيل الدخول</h3>
+                <button id="closeLoginModal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="loginForm">
+                <div class="mb-4">
+                    <label for="email" class="block text-gray-700 mb-2">البريد الإلكتروني</label>
+                    <input type="email" id="email" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-6">
+                    <label for="password" class="block text-gray-700 mb-2">كلمة المرور</label>
+                    <input type="password" id="password" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700">تسجيل الدخول</button>
+                <p class="text-center mt-4">ليس لديك حساب؟ <button id="switchToRegister" class="text-blue-600 hover:underline">انشئ حساب جديد</button></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-lg w-full max-w-md p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">تسجيل جديد</h3>
+                <button id="closeRegisterModal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="registerForm">
+                <div class="mb-4">
+                    <label for="fullName" class="block text-gray-700 mb-2">الاسم بالكامل</label>
+                    <input type="text" id="fullName" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label for="newEmail" class="block text-gray-700 mb-2">البريد الإلكتروني</label>
+                    <input type="email" id="newEmail" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-4">
+                    <label for="newPassword" class="block text-gray-700 mb-2">كلمة المرور</label>
+                    <input type="password" id="newPassword" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="mb-6">
+                    <label for="confirmPassword" class="block text-gray-700 mb-2">تأكيد كلمة المرور</label>
+                    <input type="password" id="confirmPassword" class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-md hover:bg-blue-700">إنشاء حساب</button>
+                <p class="text-center mt-4">لديك حساب بالفعل؟ <button id="switchToLogin" class="text-blue-600 hover:underline">تسجيل الدخول</button></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- User Dashboard (Hidden by default) -->
+    <div id="userDashboard" class="fixed top-0 right-0 m-4 bg-white shadow-lg rounded-lg p-4 hidden z-40">
+        <div class="flex items-center mb-4">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/79089f37-1826-48f0-9100-ba3eda9911cd.png" alt="صورة المستخدم الشخصية" class="w-12 h-12 rounded-full mr-3">
+            <div>
+                <h4 id="usernameDisplay" class="font-bold text-gray-800"></h4>
+                <p class="text-gray-500 text-sm">عضو منذ <span id="joinDate"></span></p>
+            </div>
+        </div>
+        <div class="mb-4">
+            <p class="text-sm text-gray-600">تقدمك في التعلم</p>
+            <div class="progress-bar mt-2">
+                <div id="userProgress" class="progress-fill" style="width: 23%;"></div>
+            </div>
+            <p class="text-right text-xs mt-1 text-gray-500">23% مكتمل</p>
+        </div>
+        <div class="space-y-2">
+            <a href="#" class="block px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-md"><i class="far fa-user mr-2"></i> حسابي</a>
+            <a href="#" class="block px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-md"><i class="far fa-bookmark mr-2"></i> الكورسات المحفوظة</a>
+            <a href="#" class="block px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-md"><i class="far fa-comment-alt mr-2"></i> تعليقاتي</a>
+            <button id="logoutBtn" class="w-full text-left px-3 py-2 text-red-600 hover:bg-gray-100 rounded-md"><i class="fas fa-sign-out-alt mr-2"></i> تسجيل الخروج</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-12">
+        <!-- Categories Section -->
+        <section class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-12">تصفح حسب التخصص والمستوى</h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+                    <div class="h-40 bg-blue-100 flex items-center justify-center">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/da827400-ff08-47ab-acaa-e91af3982712.png" alt="أساسيات المساحة للمبتدئين - صورة توضيحية لشخص يستخدم أدوات مساحة بسيطة" class="h-20 w-20">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-2">المبتدئين</h3>
+                        <p class="text-gray-600 text-sm">أساسيات المساحة، مبادئ GIS</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+                    <div class="h-40 bg-green-100 flex items-center justify-center">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/0e46af31-8d80-4b92-84f5-3faa91789c2a.png" alt="المساحة الأرضية - صورة لجهاز Total Station مع مشهد ميداني" class="h-20 w-20">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-2">المساحة الأرضية</h3>
+                        <p class="text-gray-600 text-sm">Total Station, GPS, Levelling</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+                    <div class="h-40 bg-purple-100 flex items-center justify-center">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/d00d90c8-597f-480b-a53c-342bc8336036.png" alt="نظم المعلومات الجغرافية - شاشة كمبيوتر تعرض برنامج ArcGIS مفتوح" class="h-20 w-20">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-2">نظم المعلومات الجغرافية</h3>
+                        <p class="text-gray-600 text-sm">QGIS, ArcGIS, Remote Sensing</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+                    <div class="h-40 bg-yellow-100 flex items-center justify-center">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/69e38267-6300-4d63-8374-5750a7d64ea4.png" alt="تحليل البيانات - رسم بياني معقد مع خرائط وأرقام إحصائية" class="h-20 w-20">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-2">تحليل البيانات</h3>
+                        <p class="text-gray-600 text-sm">معالجة وتحليل البيانات المكانية</p>
+                    </div>
+                </div>
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+                    <div class="h-40 bg-red-100 flex items-center justify-center">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/cce9c279-75c2-49f7-b855-e3801b5da762.png" alt="رسم الخرائط - صورة مقربة لشاشة تحتوي على خريطة ملونة مع طبقات متعددة" class="h-20 w-20">
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-lg mb-2">رسم الخرائط</h3>
+                        <p class="text-gray-600 text-sm">التصميم والتطبيقات العملية</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Courses Section -->
+        <section id="courses" class="mb-16">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold">أحدث الكورسات التعليمية</h2>
+                <div class="flex space-x-2">
+                    <button class="px-4 py-2 border rounded-md hover:bg-gray-100">عرض الجميع</button>
+                    <button class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">فرز حسب</button>
+                </div>
+            </div>
+            
+            <div class="tabs mb-6 border-b border-gray-200">
+                <div class="flex space-x-8">
+                    <button class="tab-button active-tab px-1 py-2">الكل</button>
+                    <button class="tab-button px-1 py-2">المجانية</button>
+                    <button class="tab-button px-1 py-2">المدفوعة</button>
+                    <button class="tab-button px-1 py-2">العربية</button>
+                    <button class="tab-button px-1 py-2">الإنجليزية</button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Course Card 1 -->
+                <div class="course-card bg-white rounded-lg shadow-md overflow-hidden transition-transform hover:cursor-pointer">
+                    <div class="relative">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c85406b9-0579-4c84-a2d5-813b68e82f4d.png" alt="دورة تعلم QGIS من الصفر - صورة لشاشة كمبيوتر تعرض واجهة برنامج QGIS مفتوحة" class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2 bg-yellow-400 text-xs text-white px-2 py-1 rounded">جديد</div>
+                        <div class="absolute bottom-2 left-2 bg-white text-xs text-gray-800 px-2 py-1 rounded flex items-center">
+                            <i class="far fa-clock text-gray-500 mr-1"></i> 12 ساعة
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg">تعلم QGIS من الصفر للمبتدئين</h3>
+                            <div class="flex items-center text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <span class="text-gray-700 ml-1">4.8</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4">تعلم أساسيات نظم المعلومات الجغرافية باستخدام برنامج QGIS خطوة بخطوة</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-green-600 font-bold">مجانًا</span>
+                            <button class="text-blue-600 text-sm hover:underline">عرض التفاصيل</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course Card 2 -->
+                <div class="course-card bg-white rounded-lg shadow-md overflow-hidden transition-transform hover:cursor-pointer">
+                    <div class="relative">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/6caed956-0aea-49ef-8f99-6b56db8a570f.png" alt="دورة المساحة الأرضية العملية - صورة لفريق مساحة يعملون في الميدان بجهاز Total Station" class="w-full h-48 object-cover">
+                        <div class="absolute top-2 right-2 bg-blue-500 text-xs text-white px-2 py-1 rounded">الأكثر طلبًا</div>
+                        <div class="absolute bottom-2 left-2 bg-white text-xs text-gray-800 px-2 py-1 rounded flex items-center">
+                            <i class="far fa-clock text-gray-500 mr-1"></i> 20 ساعة
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg">المساحة الأرضية العملية</h3>
+                            <div class="flex items-center text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <span class="text-gray-700 ml-1">4.9</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4">تعلم استخدام أجهزة Total Station و GPS عملياً مع تطبيقات حقيقية</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-red-600 font-bold">$49.99</span>
+                            <button class="text-blue-600 text-sm hover:underline">عرض التفاصيل</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Course Card 3 -->
+                <div class="course-card bg-white rounded-lg shadow-md overflow-hidden transition-transform hover:cursor-pointer">
+                    <div class="relative">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/fcbee544-554b-4862-ad48-e747c6fe7410.png" alt="تحليل البيانات المكانية مع Python - لقطة شاشة لشفرة برمجية مع خريطة متحركة" class="w-full h-48 object-cover">
+                        <div class="absolute bottom-2 left-2 bg-white text-xs text-gray-800 px-2 py-1 rounded flex items-center">
+                            <i class="far fa-clock text-gray-500 mr-1"></i> 30 ساعة
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="flex justify-between items-start mb-2">
+                            <h3 class="font-bold text-lg">تحليل البيانات المكانية مع Python</h3>
+                            <div class="flex items-center text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <span class="text-gray-700 ml-1">4.7</span>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 text-sm mb-4">تعلم كتابة نصوص Python لتحليل البيانات المكانية ومعالجة الخرائط بشكل متقدم</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-red-600 font-bold">$59.99</span>
+                            <button class="text-blue-600 text-sm hover:underline">عرض التفاصيل</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Resources Section -->
+        <section id="resources" class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-12">مصادر تعليمية متنوعة</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="text-blue-600 text-3xl mb-4">
+                        <i class="fab fa-youtube"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-2">فيديوهات YouTube</h3>
+                    <p class="text-gray-600 mb-4">مجموعة مختارة من أفضل سلاسل الفيديوهات التعليمية على YouTube</p>
+                    <button class="text-blue-600 hover:underline">تصفح القائمة</button>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="text-blue-600 text-3xl mb-4">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-2">كتب PDF</h3>
+                    <p class="text-gray-600 mb-4">أفضل الكتب والمراجع التعليمية في المساحة والGIS بصيغة PDF</p>
+                    <button class="text-blue-600 hover:underline">تصفح القائمة</button>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="text-blue-600 text-3xl mb-4">
+                        <i class="fas fa-tools"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-2">أدوات أونلاين</h3>
+                    <p class="text-gray-600 mb-4">أدوات مجانية لتحويل الإحداثيات، حساب المساحات، ورسم الخرائط</p>
+                    <button class="text-blue-600 hover:underline">تصفح القائمة</button>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <div class="text-blue-600 text-3xl mb-4">
+                        <i class="fas fa-download"></i>
+                    </div>
+                    <h3 class="font-bold text-xl mb-2">مشاريع جاهزة</h3>
+                    <p class="text-gray-600 mb-4">تحميل نماذج مشاريع GIS جاهزة للتمرين (Shapefiles, MXD...)</p>
+                    <button class="text-blue-600 hover:underline">تصفح القائمة</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Map Section -->
+        <section id="interactive-map" class="mb-16">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold">خرائط تفاعلية تعليمية</h2>
+                <button class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">كل الخرائط</button>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-4">
+                <div id="map" class="w-full"></div>
+                <div class="mt-4 flex justify-between items-center">
+                    <div>
+                        <h3 class="font-bold text-lg">خريطة التعليم النوعي لنظم المعلومات الجغرافية</h3>
+                        <p class="text-gray-600">استكشف أفضل الجامعات ومراكز التدريس المتخصصة في المنطقة</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button class="px-4 py-2 border rounded-md hover:bg-gray-100">طبقات الخريطة</button>
+                        <button class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">تحليل البيانات</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Community Section -->
+        <section id="community" class="mb-16">
+            <h2 class="text-3xl font-bold text-center mb-12">انضم إلى مجتمعنا التعليمي</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-8 rounded-lg shadow-md">
+                    <h3 class="font-bold text-2xl mb-6">شارك بأفكارك وآرائك</h3>
+                    <div class="space-y-6">
+                        <div class="flex space-x-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/7dc61d57-033e-40f1-81b0-5b7d41807f91.png" alt="عبدالله محمد - خبير في نظم المعلومات الجغرافية" class="w-12 h-12 rounded-full">
+                            <div>
+                                <h4 class="font-bold">عبدالله محمد</h4>
+                                <p class="text-gray-600 text-sm">منذ يومين</p>
+                                <p class="mt-2">هل ينصح أحد باستخدام QGIS بدلاً من ArcGIS للمشاريع الصغيرة؟ أبحث عن تجارب حقيقية</p>
+                                <div class="flex space-x-4 mt-2 text-gray-500 text-sm">
+                                    <button class="hover:text-blue-600"><i class="far fa-thumbs-up mr-1"></i> 12</button>
+                                    <button class="hover:text-blue-600"><i class="far fa-comment mr-1"></i> 5 ردود</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex space-x-4">
+                            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/188b99f5-048d-4e41-a4f1-1b86521aa7ad.png" alt="ريم أحمد - مساحة محترفة" class="w-12 h-12 rounded-full">
+                            <div>
+                                <h4 class="font-bold">ريم أحمد</h4>
+                                <p class="text-gray-600 text-sm">منذ أسبوع</p>
+                                <p class="mt-2">شاركت دورة المساحة الأرضية للمهندس أحمد خالد، تجربة رائعة حقاً وأوصي بها للجميع!</p>
+                                <div class="flex space-x-4 mt-2 text-gray-500 text-sm">
+                                    <button class="hover:text-blue-600"><i class="far fa-thumbs-up mr-1"></i> *22</button>
+                                    <button class="hover:text-blue-600"><i class="far fa-comment mr-1"></i> 8 ردود</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-8 border-t pt-4">
+                        <textarea class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" rows="3" placeholder="شاركنا رأيك أو اطرح سؤالك..."></textarea>
+                        <div class="flex justify-end mt-2">
+                            <button class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">نشر</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-8 rounded-lg shadow-md">
+                    <h3 class="font-bold text-2xl mb-6">تتبع تقدمك الدراسي</h3>
+                    <div class="mb-6">
+                        <h4 class="font-bold mb-2">مسيرتك التعلمية</h4>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 23%;"></div>
+                        </div>
+                        <div class="flex justify-between text-sm text-gray-600 mt-1">
+                            <span>23% مكتمل</span>
+                            <span>12/52 درس</span>
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <h4 class="font-bold mb-3">دوراتك الحالية</h4>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium">تعلم QGIS من الصفر</span>
+                                    <span class="text-sm text-gray-600">45%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-blue-600 h-2 rounded-full" style="width: 45%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1">
+                                    <span class="font-medium">المساحة الأرضية العملية</span>
+                                    <span class="text-sm text-gray-600">18%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-green-500 h-2 rounded-full" style="width: 18%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="font-bold mb-3">إنجازاتك</h4>
+                        <div class="flex flex-wrap gap-4">
+                            <div class="flex flex-col items-center">
+                                <div class="bg-yellow-100 rounded-full w-12 h-12 flex items-center justify-center">
+                                    <i class="fas fa-medal text-yellow-500"></i>
+                                </div>
+                                <span class="text-sm mt
